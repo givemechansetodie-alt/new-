@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OSINT Portal | НОМЕР 79601143787</title>
+    <style>
+        /* RESET */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Courier New', monospace;
+            background: #000000;
+            color: #ffffff;
+            line-height: 1.4;
+        }
+        
+        /* LOGIN SCREEN */
+        .login-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .login-box {
+            background: #111111;
+            border: 1px solid #333333;
+            padding: 60px 40px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+        }
+        
+        .login-title {
+            font-size: 18px;
+            margin-bottom: 40px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #ffffff;
+        }
+        
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            background: #ffffff;
+            color: #000000;
+            border: 1px solid #ffffff;
+            font-family: 'Courier New';
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        
+        .login-btn:hover {
+            background: #000000;
+            color: #ffffff;
+        }
+        
+        /* MAIN INTERFACE */
+        .main-interface {
+            display: none;
+            min-height: 100vh;
+        }
+        
+        /* HEADER */
+        .header {
+            background: #111111;
+            border-bottom: 1px solid #333333;
+            padding: 20px 40px;
+        }
+        
+        .case-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .case-title {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .case-id {
+            font-size: 11px;
+            color: #888888;
+        }
+        
+        .logout-btn {
+            background: none;
+            border: 1px solid #666666;
+            color: #ffffff;
+            padding: 8px 20px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+        }
+        
+        /* TABS */
+        .tabs {
+            display: flex;
+            background: #000000;
+            border-bottom: 1px solid #333333;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            background: #111111;
+            border: none;
+            border-right: 1px solid #333333;
+            color: #888888;
+            font-family: 'Courier New';
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+        }
+        
+        .tab:last-child { border-right: none; }
+        .tab.active { background: #000000; color: #ffffff; border-bottom: 2px solid #ffffff; }
+        
+        /* CONTENT AREA */
+        .content {
+            padding: 40px;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* DATA GRID STYLE */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+        
+        .data-card {
+            background: #111111;
+            border: 1px solid #333333;
+            padding: 25px;
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #333333;
+        }
+        
+        .card-title {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .card-id {
+            font-size: 11px;
+            color: #888888;
+        }
+        
+        .data-item {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #222222;
+        }
+        
+        .data-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        
+        .item-label {
+            font-size: 11px;
+            color: #888888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+        
+        .item-value {
+            font-size: 14px;
+            word-break: break-all;
+        }
+        
+        .confidence {
+            font-size: 11px;
+            color: #666666;
+            margin-top: 5px;
+        }
+        
+        .verified {
+            color: #00ff00;
+        }
+        
+        .unverified {
+            color: #ff0000;
+        }
+        
+        .warning {
+            color: #ff9900;
+        }
+        
+        /* CHAIN VIEW */
+        .chain-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .chain-step {
+            margin-bottom: 40px;
+            padding-left: 40px;
+            border-left: 1px solid #333333;
+            position: relative;
+        }
+        
+        .chain-step:last-child {
+            border-left: none;
+        }
+        
+        .step-number {
+            position: absolute;
+            left: -12px;
+            top: 0;
+            width: 24px;
+            height: 24px;
+            background: #000000;
+            border: 1px solid #ffffff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+        }
+        
+        .step-title {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+        }
+        
+        /* ANALYSIS TAB */
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .analysis-card {
+            background: #111111;
+            border: 1px solid #333333;
+            padding: 25px;
+        }
+        
+        .risk-item {
+            margin-bottom: 15px;
+            padding-left: 15px;
+            border-left: 2px solid #ffffff;
+        }
+        
+        /* FOOTER */
+        .footer {
+            background: #111111;
+            border-top: 1px solid #333333;
+            padding: 20px 40px;
+            text-align: center;
+            font-size: 11px;
+            color: #666666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .content { padding: 20px; }
+            .grid-container { grid-template-columns: 1fr; }
+        }
+        
+        /* ДОПОЛНИТЕЛЬНЫЕ СТИЛИ */
+        .phone-status {
+            display: inline-block;
+            padding: 3px 8px;
+            background: #ff0000;
+            color: white;
+            font-size: 10px;
+            margin-left: 10px;
+            vertical-align: middle;
+        }
+        
+        .age-warning {
+            color: #ff9900;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <!-- LOGIN SCREEN -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-box">
+            <div class="login-title">Система OSINT-расследования</div>
+            <button class="login-btn" id="loginBtn">Войти в систему</button>
+        </div>
+    </div>
+    
+    <!-- MAIN INTERFACE -->
+    <div class="main-interface" id="mainInterface">
+        <!-- HEADER -->
+        <header class="header">
+            <div class="case-header">
+                <div>
+                    <div class="case-title">Расследование: НОМЕР 79601143787</div>
+                    <div class="case-id">Дело № OSINT-2024-002 | Обновлено: 11.01.2026</div>
+                </div>
+                <button class="logout-btn" id="logoutBtn">ВЫХОД</button>
+            </div>
+            
+            <!-- TABS -->
+            <div class="tabs">
+                <button class="tab active" data-tab="data">Данные</button>
+                <button class="tab" data-tab="chain">Цепочка</button>
+                <button class="tab" data-tab="analysis">Анализ</button>
+                <button class="tab" data-tab="grid">Сетка</button>
+            </div>
+        </header>
+        
+        <!-- CONTENT -->
+        <div class="content">
+            <!-- TAB 1: ДАННЫЕ -->
+            <div class="tab-content active" id="dataTab">
+                <div class="grid-container">
+                    <!-- ЛИЧНОСТИ -->
+                    <div class="data-card">
+                        <div class="card-header">
+                            <div class="card-title">Личности</div>
+                            <div class="card-id">01</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">Основное ФИО</div>
+                            <div class="item-value">ХАЗОВ ДМИТРИЙ ГЕННАДЬЕВИЧ <span class="age-warning">(НЕСОВЕРШЕННОЛЕТНИЙ)</span></div>
+                            <div class="confidence">Дата рождения: 23.09.2010 (66.67% совпадений)</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">Вторичные личности</div>
+                            <div class="item-value">ЗОЛОТАРЕВА ОЛЬГА ИЛЬИНИЧНА (33.33%)</div>
+                            <div class="confidence">Дата рождения: 03.02.1969 | Клиент Альфа-банка</div>
+                            <div class="item-value">АЛЕКСАНДРОВА ТАТЬЯНА ГЕОРГИЕВНА (2013-2015)</div>
+                            <div class="item-value">БАЙРИКОВА ОЛЬГА ИВАНОВНА (2022)</div>
+                            <div class="item-value">ХАЗОВА ОЛЬГА АЛЕКСАНДРОВНА (2021)</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">ИНН</div>
+                            <div class="item-value">366411229940</div>
+                            <div class="confidence verified">✓ Подтвержден через Госуслуги и Добро.ру</div>
+                        </div>
+                    </div>
+                    
+                    <!-- КОНТАКТЫ -->
+                    <div class="data-card">
+                        <div class="card-header">
+                            <div class="card-title">Контакты</div>
+                            <div class="card-id">02</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">Основной телефон</div>
+                            <div class="item-value">79601143787 <span class="phone-status">НЕЖЕЛАТЕЛЬНЫЙ ЗВОНОК</span></div>
+                            <div class="confidence">Оператор: Билайн, Воронежская область</div>
+                            <div class="confidence warning">⚠️ Отмечен как спам в spam.ru (2024)</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">Основные Email</div>
+                            <div class="item-value">DHAZOV01@GMAIL.COM (22.22%)</div>
+                            <div class="item-value">DIMITRYKHAZOV@YA.RU (11.11%)</div>
+                            <div class="item-value">DHAZOV974@GMAIL.COM (11.11%)</div>
+                            <div class="item-value">OLGAZOLOTAREVA@YANDEX.RU (11.11%)</div>
+                            <div class="item-value">HAZOVDMITRIJ@GMAIL.COM (11.11%)</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">Связанные Email</div>
+                            <div class="item-value">ALEXSEJ_BONDAREV_2013@MAIL.RU</div>
+                            <div class="item-value">KAUFMAN.1983@MAIL.RU</div>
+                            <div class="item-value">LENA.BONDAREVA.1973@MAIL.RU</div>
+                        </div>
+                    </div>
+                    
+                    <!-- АДРЕСА -->
+                    <div class="data-card">
+                        <div class="card-header">
+                            <div class="card-title">Адреса</div>
+                            <div class="card-id">03</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">Основной адрес (42.86%)</div>
+                            <div class="item-value">г. ВОРОНЕЖ, Б-Р ПИОНЕРОВ, Д.5, КВ.62</div>
+                            <div class="confidence">2013-2022: Александрова Т.Г., Байрикова О.И.</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">Школьный адрес (2023)</div>
+                            <div class="item-value">г. ВОРОНЕЖ, УЛ. 20-ЛЕТИЯ ОКТЯБРЯ, ДОМ 93</div>
+                            <div class="confidence">МБОУ СОШ №12, 6 "Б" класс</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">Прочие адреса</div>
+                            <div class="item-value">КРАСНОДАРСКИЙ КРАЙ, КРАСНОДАР (2022)</div>
+                            <div class="item-value">г. МОСКВА, УЛ. МОНТАЖНАЯ, Д. 9 СТР. 1, КОМ. 12 (2014)</div>
+                            <div class="confidence">ТД "Связь-Регион" (корпоративная регистрация)</div>
+                        </div>
+                    </div>
+                    
+                    <!-- ДОКУМЕНТЫ И РЕГИСТРАЦИИ -->
+                    <div class="data-card">
+                        <div class="card-header">
+                            <div class="card-title">Документы и регистрации</div>
+                            <div class="card-id">04</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">Госуслуги (2025)</div>
+                            <div class="item-value">Учётная запись подтверждена и активна</div>
+                            <div class="confidence">Дата подтверждения: 22.07.2025</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">Волонтёрство (2025)</div>
+                            <div class="item-value">Добро.ру: Хазов Дмитрий Геннадьевич</div>
+                            <div class="confidence">Дата регистрации: 16.04.2025 | ИНН подтвержден</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">Образовательные платформы</div>
+                            <div class="item-value">БольшаяПеремена.онлайн (2023)</div>
+                            <div class="item-value">Yudaevschool24.online (2025)</div>
+                        </div>
+                    </div>
+                    
+                    <!-- БАНКИ И ФИНАНСЫ -->
+                    <div class="data-card">
+                        <div class="card-header">
+                            <div class="card-title">Банки и финансы</div>
+                            <div class="card-id">05</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">Основные банки</div>
+                            <div class="item-value">СБЕРБАНК, АЛЬФА БАНК</div>
+                            <div class="confidence">На имя: Дмитрий Геннадьевич Х.</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">Онлайн-банки</div>
+                            <div class="item-value">ЯНДЕКС, WILDBERRIES БАНК, ОЗОН БАНК, Т-БАНК</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">Торговые карты</div>
+                            <div class="item-value">Kari.com: Карта 2307621605521 (2022)</div>
+                            <div class="confidence warning">⚠️ Указан год рождения 2000 (несоответствие)</div>
+                            <div class="item-value">ЛУКОЙЛ: Карта 7083373205010341041 (2022)</div>
+                            <div class="confidence">На имя Александрова Т.Г./Байрикова О.И.</div>
+                        </div>
+                    </div>
+                    
+                    <!-- СОЦСЕТИ И ОНЛАЙН-АКТИВНОСТЬ -->
+                    <div class="data-card">
+                        <div class="card-header">
+                            <div class="card-title">Онлайн-активность</div>
+                            <div class="card-id">06</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">Социальные сети</div>
+                            <div class="item-value">ВКонтакте: Хит Биг (id593889221)</div>
+                            <div class="item-value">Telegram: Mr_mooore (6346393681)</div>
+                            <div class="item-value">TikTok: amogus.cat0</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">Регистрации на сайтах</div>
+                            <div class="item-value">Avito.ru, DNS-shop.ru, Mail.ru</div>
+                            <div class="item-value">BurgerKingrus.ru, Lukoil.ru</div>
+                            <div class="item-value">Spam.ru (отметка о жалобах)</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">Возможные имена в контактах</div>
+                            <div class="item-value">41 вариант: "Дима Хазов", "Нежелательный звонок", "Дима Море", "Крыса" и др.</div>
+                        </div>
+                    </div>
+                    
+                    <!-- ИНЦИДЕНТЫ И ОСОБЫЕ ОТМЕТКИ -->
+                    <div class="data-card">
+                        <div class="card-header">
+                            <div class="card-title">Инциденты и отметки</div>
+                            <div class="card-id">07</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">Спам-отметки</div>
+                            <div class="item-value">Spam.ru: "Нежелательный звонок. Есть жалобы"</div>
+                            <div class="confidence">Дата: 24.01.2024 22:07:33</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">Несоответствия данных</div>
+                            <div class="item-value">Год рождения: 2010 vs 2000 (kari.com)</div>
+                            <div class="confidence warning">⚠️ Возможно сознательное искажение возраста</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">Корпоративная история номера</div>
+                            <div class="item-value">2014: ТД "Связь-Регион" (Москва)</div>
+                            <div class="confidence">Номер изначально корпоративный</div>
+                        </div>
+                    </div>
+                    
+                    <!-- СЕМЕЙНЫЕ И РОДСТВЕННЫЕ СВЯЗИ -->
+                    <div class="data-card">
+                        <div class="card-header">
+                            <div class="card-title">Связи и родство</div>
+                            <div class="card-id">08</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">Предполагаемые родственники</div>
+                            <div class="item-value">Золотарева Ольга Ильинична (1969 г.р.)</div>
+                            <div class="confidence">Возможно бабушка или мать</div>
+                            <div class="item-value">Хазова Ольга Александровна</div>
+                            <div class="item-value">Александрова Татьяна Георгиевна</div>
+                            <div class="item-value">Байрикова Ольга Ивановна</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">Связанные лица</div>
+                            <div class="item-value">Bondarev, Kaufman (через mail.ru)</div>
+                            <div class="confidence">Общие email на mail.ru</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="item-label">Адресное пересечение</div>
+                            <div class="item-value">Один адрес (б-р Пионеров, 5) на 4+ человек</div>
+                            <div class="confidence">Многоквартирный дом, возможно родственники</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- TAB 2: ЦЕПОЧКА -->
+            <div class="tab-content" id="chainTab">
+                <div class="chain-container">
+                    <div class="chain-step">
+                        <div class="step-number">01</div>
+                        <div class="step-title">Исходные данные</div>
+                        <div class="data-card" style="border: none; padding: 0;">
+                            <div class="data-item">
+                                <div class="item-label">Номер телефона</div>
+                                <div class="item-value">79601143787 (Билайн, Воронежская область)</div>
+                                <div class="confidence">Отметка: "Нежелательный звонок. Есть жалобы"</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="chain-step">
+                        <div class="step-number">02</div>
+                        <div class="step-title">Идентификация основного владельца</div>
+                        <div class="data-card" style="border: none; padding: 0;">
+                            <div class="data-item">
+                                <div class="item-label">Сбор данных через утечки</div>
+                                <div class="item-value">Госуслуги (2025), Добро.ру (2025), БольшаяПеремена (2023) → ХАЗОВ ДМИТРИЙ ГЕННАДЬЕВИЧ, 23.09.2010</div>
+                                <div class="confidence">ИНН 366411229940, подтвержденные аккаунты</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="chain-step">
+                        <div class="step-number">03</div>
+                        <div class="step-title">Установление адресной истории</div>
+                        <div class="data-card" style="border: none; padding: 0;">
+                            <div class="data-item">
+                                <div class="item-label">Перекрестный анализ адресов</div>
+                                <div class="item-value">ЛУКОЙЛ (2022), абоненты (2013-2015) → г. Воронеж, б-р Пионеров, д.5, кв.62</div>
+                                <div class="confidence">42.86% всех упоминаний адресов</div>
+                            </div>
+                            <div class="data-item">
+                                <div class="item-label">Школьный адрес</div>
+                                <div class="item-value">БольшаяПеремена → ул. 20-летия Октября, 93 (школа №12)</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="chain-step">
+                        <div class="step-number">04</div>
+                        <div class="step-title">Обнаружение вторичных лиц</div>
+                        <div class="data-card" style="border: none; padding: 0;">
+                            <div class="data-item">
+                                <div class="item-label">Анализ исторических привязок</div>
+                                <div class="item-value">Альфа-Банк (2023) → Золотарева Ольга Ильинична (1969)</div>
+                                <div class="item-value">ЛУКОЙЛ, абоненты (2013-2022) → Александрова Т.Г., Байрикова О.И.</div>
+                                <div class="item-value">Билайн (2021) → Хазова Ольга Александровна</div>
+                                <div class="confidence">История номера: корпоративный (2014) → перешел к частным лицам</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="chain-step">
+                        <div class="step-number">05</div>
+                        <div class="step-title">Анализ онлайн-активности</div>
+                        <div class="data-card" style="border: none; padding: 0;">
+                            <div class="data-item">
+                                <div class="item-label">Сбор цифрового следа</div>
+                                <div class="item-value">Соцсети (VK, TG, TikTok) → подростковая активность</div>
+                                <div class="item-value">Регистрации на сайтах → Avito, DNS-shop, Burger King и др.</div>
+                                <div class="item-value">Банковские привязки → 6+ банков, включая детские (Т-Банк, Яндекс)</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="chain-step">
+                        <div class="step-number">06</div>
+                        <div class="step-title">Формирование выводов</div>
+                        <div class="data-card" style="border: none; padding: 0;">
+                            <div class="data-item">
+                                <div class="item-label">Ключевые выводы</div>
+                                <div class="item-value">Текущий владелец: несовершеннолетний Хазов Д.Г. (2010 г.р.)</div>
+                                <div class="item-value">Номер имеет историю спам-активности</div>
+                                <div class="item-value">Множественные привязки к взрослым родственникам</div>
+                                <div class="item-value">Активная цифровая жизнь с 12-13 лет</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- TAB 3: АНАЛИЗ -->
+            <div class="tab-content" id="analysisTab">
+                <div class="analysis-grid">
+                    <div class="analysis-card">
+                        <div class="card-header">
+                            <div class="card-title">Красные флаги</div>
+                        </div>
+                        <div class="risk-item">Несовершеннолетний с банковскими счетами в 6+ банках</div>
+                        <div class="risk-item">Номер отмечен как "Нежелательный звонок. Есть жалобы"</div>
+                        <div class="risk-item">Несоответствие года рождения (2010 vs 2000 в kari.com)</div>
+                        <div class="risk-item">Корпоративная история номера (ТД "Связь-Регион")</div>
+                        <div class="risk-item">Множественные привязки к разным взрослым женщинам</div>
+                        <div class="risk-item">Активная онлайн-активность с раннего возраста</div>
+                    </div>
+                    
+                    <div class="analysis-card">
+                        <div class="card-header">
+                            <div class="card-title">Следующие шаги</div>
+                        </div>
+                        <div class="risk-item">1. <strong>Приоритет:</strong> Проверить законность банковских операций несовершеннолетнего</div>
+                        <div class="risk-item">2. Установить степень родства с Золотаревой О.И. и др.</div>
+                        <div class="risk-item">3. Проверить причины спам-отметок номера</div>
+                        <div class="risk-item">4. Изучить активность в соцсетях на предмет нарушений</div>
+                        <div class="risk-item">5. Проверить регистрацию на маркетплейсах (возможные мошенничества)</div>
+                        <div class="risk-item">6. Установить источник дохода для банковских операций</div>
+                    </div>
+                    
+                    <div class="analysis-card">
+                        <div class="card-header">
+                            <div class="card-title">Версии</div>
+                        </div>
+                        <div class="risk-item"><strong>Версия A:</strong> Номер перешел от взрослых родственников к подростку</div>
+                        <div class="risk-item"><strong>Версия B:</strong> Банковские счета оформлены с согласия родителей/опекунов</div>
+                        <div class="risk-item"><strong>Версия C:</strong> Спам-активность связана с предыдущими владельцами номера</div>
+                        <div class="risk-item"><strong>Версия D:</strong> Сознательное искажение возраста для доступа к сервисам (kari.com)</div>
+                        <div class="risk-item"><strong>Версия E:</strong> Номер используется всей семьей (родственниками)</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- TAB 4: СЕТКА -->
+            <div class="tab-content" id="gridTab">
+                <div class="grid-container">
+                    <!-- СЕТКА СВЯЗЕЙ -->
+                    <div class="data-card">
+                        <div class="card-header">
+                            <div class="card-title">Сетка связей</div>
+                        </div>
+                        <div style="font-size: 12px; line-height: 1.8;">
+                            <div style="margin-bottom: 15px;"><strong>ЦЕНТРАЛЬНАЯ ФИГУРА:</strong><br>ХАЗОВ ДМИТРИЙ ГЕННАДЬЕВИЧ (13-14 лет)</div>
+                            
+                            <div style="margin-bottom: 10px;"><strong>└── Телефон:</strong> 79601143787 <span style="color:#ff0000;">[СПАМ]</span></div>
+                            <div style="margin-bottom: 10px; margin-left: 20px;"><strong>├── Email основные:</strong> dhazov01@gmail.com, dimitrykhazov@ya.ru</div>
+                            <div style="margin-bottom: 10px; margin-left: 20px;"><strong>├── Соцсети:</strong> VK (Хит Биг), TG (Mr_mooore), TikTok</div>
+                            <div style="margin-bottom: 10px; margin-left: 20px;"><strong>├── Банки:</strong> 6+ привязок (Сбер, Альфа, Яндекс и др.)</div>
+                            <div style="margin-bottom: 10px; margin-left: 20px;"><strong>└── Регистрации:</strong> 10+ сайтов (от Avito до Госуслуг)</div>
+                            
+                            <div style="margin-bottom: 10px;"><strong>└── Адреса:</strong></div>
+                            <div style="margin-bottom: 10px; margin-left: 20px;"><strong>├── Основной:</strong> Воронеж, б-р Пионеров, 5, кв.62 (42.86%)</div>
+                            <div style="margin-bottom: 10px; margin-left: 20px;"><strong>├── Школьный:</strong> Воронеж, ул. 20-летия Октября, 93</div>
+                            <div style="margin-bottom: 10px; margin-left: 20px;"><strong>└── Прочие:</strong> Краснодар, Москва (корп.)</div>
+                            
+                            <div style="margin-bottom: 10px;"><strong>└── Связанные лица:</strong></div>
+                            <div style="margin-left: 20px;">
+                                <div>├── Золотарева Ольга Ильинична (1969) <span style="color:#666;">[вероятно родственник]</span></div>
+                                <div>├── Александрова Татьяна Георгиевна <span style="color:#666;">[бывший владелец номера?]</span></div>
+                                <div>├── Байрикова Ольга Ивановна <span style="color:#666;">[бывший владелец номера?]</span></div>
+                                <div>├── Хазова Ольга Александровна <span style="color:#666;">[родственник?]</span></div>
+                                <div>└── Bondarev/Kaufman <span style="color:#666;">[общие email]</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- ХРОНОЛОГИЯ -->
+                    <div class="data-card">
+                        <div class="card-header">
+                            <div class="card-title">Хронология</div>
+                        </div>
+                        <div style="font-size: 12px; line-height: 1.8;">
+                            <div style="margin-bottom: 10px;"><strong>2010:</strong> Рождение Дмитрия Хазова</div>
+                            <div style="margin-bottom: 10px;"><strong>2013-2015:</strong> Номер у Александровой Т.Г. (абоненты)</div>
+                            <div style="margin-bottom: 10px;"><strong>2014:</strong> Корпоративная регистрация (ТД "Связь-Регион")</div>
+                            <div style="margin-bottom: 10px;"><strong>2021:</strong> Билайн запись: Хазова Ольга Александровна</div>
+                            <div style="margin-bottom: 10px;"><strong>2022:</strong> Карты ЛУКОЙЛ и Kari.com</div>
+                            <div style="margin-bottom: 10px;"><strong>2023:</strong> Регистрация на БольшойПеремене (школа №12)</div>
+                            <div style="margin-bottom: 10px;"><strong>2024:</strong> Отметка о спаме в spam.ru</div>
+                            <div style="margin-bottom: 10px;"><strong>2025:</strong> Подтверждение Госуслуг, регистрация волонтером</div>
+                            <div><strong>2026:</strong> <strong>АКТУАЛЬНО:</strong> Активные банковские счета, соцсети</div>
+                        </div>
+                    </div>
+                    
+                    <!-- ИСТОЧНИКИ ДАННЫХ -->
+                    <div class="data-card">
+                        <div class="card-header">
+                            <div class="card-title">Источники данных</div>
+                        </div>
+                        <div style="font-size: 12px; line-height: 1.8;">
+                            <div style="margin-bottom: 10px;">✔ Госуслуги (2025) - <span style="color:#00ff00;">подтверждено</span></div>
+                            <div style="margin-bottom: 10px;">✔ Добро.ру (2025) - <span style="color:#00ff00;">подтверждено</span></div>
+                            <div style="margin-bottom: 10px;">✔ БольшаяПеремена (2023) - <span style="color:#00ff00;">подтверждено</span></div>
+                            <div style="margin-bottom: 10px;">✔ Альфа-Банк (2023)</div>
+                            <div style="margin-bottom: 10px;">✔ Spam.ru (2024) - <span style="color:#ff0000;">отрицательная</span></div>
+                            <div style="margin-bottom: 10px;">✔ ЛУКОЙЛ (2022)</div>
+                            <div style="margin-bottom: 10px;">✔ Kari.com (2022) - <span style="color:#ff9900;">противоречие</span></div>
+                            <div style="margin-bottom: 10px;">✔ Билайн (2014-2021)</div>
+                            <div style="margin-bottom: 10px;">✔ Абоненты (2013-2015)</div>
+                            <div style="margin-bottom: 10px;">✔ Соцсети (VK, TG, TikTok)</div>
+                            <div>✔ Регистрации на сайтах (10+ источников)</div>
+                        </div>
+                    </div>
+                    
+                    <!-- СТАТУС ПРОВЕРОК -->
+                    <div class="data-card">
+                        <div class="card-header">
+                            <div class="card-title">Статус проверок</div>
+                        </div>
+                        <div style="font-size: 12px; line-height: 1.8;">
+                            <div style="margin-bottom: 10px;"><strong>✓ Подтверждено:</strong></div>
+                            <div style="margin-left: 20px; margin-bottom: 10px;">
+                                <div>• Личность Хазова Д.Г. (ИНН, Госуслуги)</div>
+                                <div>• Возраст (2010 г.р.) - несовершеннолетний</div>
+                                <div>• Адрес в Воронеже (б-р Пионеров, 5)</div>
+                                <div>• Учеба в школе №12</div>
+                            </div>
+                            
+                            <div style="margin-bottom: 10px;"><strong>⚠ Требует проверки:</strong></div>
+                            <div style="margin-left: 20px; margin-bottom: 10px;">
+                                <div>• Родство со взрослыми женщинами</div>
+                                <div>• Законность банковских операций</div>
+                                <div>• Причины спам-отметок</div>
+                                <div>• Источник дохода</div>
+                            </div>
+                            
+                            <div style="margin-bottom: 10px;"><strong>✗ Противоречия:</strong></div>
+                            <div style="margin-left: 20px;">
+                                <div>• Год рождения 2000 в kari.com</div>
+                                <div>• Множественные привязки номера</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- FOOTER -->
+        <footer class="footer">
+            OSINT Расследование | Номер 79601143787 | Данные актуальны на 11.01.2026 | Версия 2.0 | Несовершеннолетний
+        </footer>
+    </div>
+
+    <script>
+        // ЭЛЕМЕНТЫ ДОМ
+        const loginScreen = document.getElementById('loginScreen');
+        const mainInterface = document.getElementById('mainInterface');
+        const loginBtn = document.getElementById('loginBtn');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+        
+        // ПРОВЕРКА АВТОРИЗАЦИИ
+        function checkAuth() {
+            const isLoggedIn = localStorage.getItem('osintAuth');
+            if (isLoggedIn === 'true') {
+                loginScreen.style.display = 'none';
+                mainInterface.style.display = 'block';
+            }
+        }
+        
+        // ПРИ ЗАГРУЗКЕ СТРАНИЦЫ
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuth();
+            
+            // ВХОД ПО КНОПКЕ
+            loginBtn.addEventListener('click', function() {
+                localStorage.setItem('osintAuth', 'true');
+                loginScreen.style.display = 'none';
+                mainInterface.style.display = 'block';
+            });
+            
+            // ВЫХОД
+            logoutBtn.addEventListener('click', function() {
+                localStorage.removeItem('osintAuth');
+                location.reload();
+            });
+            
+            // ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // Убираем активный класс у всех вкладок
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tabContents.forEach(content => content.classList.remove('active'));
+                    
+                    // Добавляем активный класс текущей вкладке
+                    this.classList.add('active');
+                    document.getElementById(tabId + 'Tab').classList.add('active');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
